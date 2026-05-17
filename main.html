@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏰 Integration Dungeon - Calculus RPG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        body { font-family: 'Press Start 2P', system-ui; }
+        .math { font-size: 1.1rem; }
+        .room { transition: all 0.3s; }
+        .room:hover { transform: scale(1.1); filter: brightness(1.2); }
+        .boss-glow { animation: bossPulse 2s infinite alternate; }
+        @keyframes bossPulse {
+            from { box-shadow: 0 0 20px #ff00cc; }
+            to { box-shadow: 0 0 60px #ff00cc; }
+        }
+        .timer-bar {
+            height: 12px;
+            background: linear-gradient(90deg, #00ffcc, #ffcc00);
+            transition: width 1s linear;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-10px) rotate(-1deg); }
+            30% { transform: translateX(10px) rotate(1deg); }
+            45% { transform: translateX(-8px); }
+            60% { transform: translateX(8px); }
+            75% { transform: translateX(-4px); }
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            80% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-100px) scale(1.4); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; }
+        #monster-hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0044, #ff6600);
+            transition: width 0.5s ease-out;
+            border-radius: 9999px;
+        }
+        .streak-glow { text-shadow: 0 0 12px #ff6600, 0 0 24px #ff6600; color: #ff6600; }
+    </style>
+</head>
+<body class="bg-[#0a0a2a] text-white min-h-screen">
+
+    <!-- MUSIC - The Hanging Tree (Hunger Games) -->
+    <audio id="bg-music" loop>
+        <source src="https://archive.org/download/TheHangingTree/The%20Hanging%20Tree.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- MUSIC BUTTON - fixed bottom right corner -->
+    <div class="fixed bottom-6 right-6 z-[9999]">
+        <button onclick="toggleMusic()" id="music-button"
+                class="flex items-center gap-2 px-6 py-3 bg-[#1a1a3a] border-4 border-[#ffcc00] hover:bg-[#ffcc00] hover:text-black rounded-3xl text-sm font-bold shadow-2xl transition-all">
+            <span id="music-icon">🎵</span>
+            <span id="music-text">MUSIC OFF</span>
+        </button>
+    </div>
+
+    <!-- MENU SCREEN -->
+    <div id="menu-screen" class="flex flex-col items-center justify-center min-h-screen p-8">
+        <div class="text-center mb-12">
+            <h1 class="text-6xl font-bold text-[#ffcc00] tracking-widest mb-4">INTEGRATION<br>DUNGEON</h1>
+            <p class="text-2xl text-[#00ffcc]">Master Methods of Integration or Perish!</p>
+        </div>
+       
+        <div class="flex gap-6 mb-10">
+            <button onclick="startGame('AB')"
+                    class="px-10 py-6 bg-[#00ffcc] text-black font-bold text-2xl rounded-xl hover:bg-[#00ccaa] transition-all shadow-lg">
+                AB MODE<br><span class="text-sm">(Basic + U-Sub + Long Division)</span>
+            </button>
+            <button onclick="startGame('BC')"
+                    class="px-10 py-6 bg-[#ff00cc] text-white font-bold text-2xl rounded-xl hover:bg-[#cc00aa] transition-all shadow-lg">
+                BC MODE<br><span class="text-sm">(All 6 Techniques + FINAL BOSS)</span>
+            </button>
+        </div>
+
+        <button onclick="showRulebook()"
+                class="px-8 py-4 bg-[#ffcc00] text-black font-bold rounded-lg hover:bg-yellow-400 transition-all">
+            📜 RULEBOOK
+        </button>
+       
+        <p class="mt-12 text-sm text-gray-400">45–90s timer (3min boss) • Retro sound effects • Arcade music</p>
+    </div>
+
+    <!-- RULEBOOK MODAL -->
+    <div onclick="if(event.target===this)hideRulebook()"
+         id="rulebook-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+        <div class="bg-[#1a1a3a] max-w-3xl w-full mx-4 p-8 rounded-2xl border-4 border-[#00ffcc] max-h-[90vh] overflow-y-auto">
+            <h2 class="text-2xl mb-6 text-center text-[#ffcc00]">🏰 INTEGRATION DUNGEON — RULEBOOK</h2>
+            <div class="space-y-5 text-sm">
+                <div class="border border-[#00ffcc] rounded-xl p-4">
+                    <h3 class="text-[#00ffcc] font-bold text-base mb-2">🎯 OBJECTIVE</h3>
+                    <p class="text-gray-300">Solve definite integrals to defeat monsters room by room. Correct answers deal damage; wrong answers or timeouts let the monster hit you. Lose all HP and it's game over.</p>
+                </div>
+                <div class="border border-[#00ffcc] rounded-xl p-4">
+                    <h3 class="text-[#00ffcc] font-bold text-base mb-3">🗺️ MODES &amp; TECHNIQUE COVERAGE</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-[#00ffcc]/10 rounded-lg p-3">
+                            <div class="font-bold text-[#00ffcc] mb-2">AB MODE</div>
+                            <div class="text-gray-300 text-xs space-y-1">
+                                <div>Room 1 — Basic Integration</div>
+                                <div>Room 2 — U-Substitution</div>
+                                <div>Room 3 — Long Division</div>
+                                <div>Room 4 — U-Sub (Advanced)</div>
+                                <div>Room 5 — Long Division (Advanced)</div>
+                                <div>Room 6 — 🐉 FINAL BOSS</div>
+                            </div>
+                        </div>
+                        <div class="bg-[#ff00cc]/10 rounded-lg p-3">
+                            <div class="font-bold text-[#ff00cc] mb-2">BC MODE</div>
+                            <div class="text-gray-300 text-xs space-y-1">
+                                <div>Room 1 — Basic Integration</div>
+                                <div>Room 2 — U-Substitution</div>
+                                <div>Room 3 — Long Division</div>
+                                <div>Room 4 — Integration by Parts</div>
+                                <div>Room 5 — Partial Fractions</div>
+                                <div>Room 6 — 🐉 FINAL BOSS (All 6)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="border border-[#ffcc00] rounded-xl p-4">
+                    <h3 class="text-[#ffcc00] font-bold text-base mb-2">⚔️ COMBAT RULES</h3>
+                    <ul class="text-gray-300 text-xs space-y-1 list-disc list-inside">
+                        <li>Correct answer → deal damage (faster answers = speed bonus damage)</li>
+                        <li>Wrong answer or timeout → lose HP from monster counterattack</li>
+                        <li>Streak 2+ correct in a row → combo multiplier (up to 3×)</li>
+                        <li>15% chance of a Critical Hit → double damage</li>
+                        <li>Win a room → heal +15 HP &nbsp;|&nbsp; Beat the boss → heal +30 HP</li>
+                        <li>🐉 <strong>Boss requires exactly 3 correct answers</strong> — 3 minutes per problem</li>
+                        <li>📜 Hint Scroll shows the <strong>first step only</strong> — once per room, limited supply</li>
+                        <li>Flee exits combat; Forfeit ends your run</li>
+                    </ul>
+                </div>
+                <div class="border border-gray-500 rounded-xl p-4">
+                    <h3 class="font-bold text-base mb-3 text-white">📊 GRADING RUBRIC</h3>
+                    <table class="w-full text-xs border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-600 text-[#ffcc00]">
+                                <th class="text-left py-2 pr-4">Category</th>
+                                <th class="text-left py-2 pr-4">Criteria</th>
+                                <th class="text-right py-2">Pts</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-300">
+                            <tr class="border-b border-gray-700">
+                                <td class="py-2 pr-4 font-bold text-[#00ffcc] whitespace-nowrap">Mathematical Accuracy</td>
+                                <td class="py-2 pr-4">All problems and solutions in the key are correct and clear.</td>
+                                <td class="py-2 text-right font-bold text-[#ffcc00]">40</td>
+                            </tr>
+                            <tr class="border-b border-gray-700">
+                                <td class="py-2 pr-4 font-bold text-[#00ffcc] whitespace-nowrap">Technique Coverage</td>
+                                <td class="py-2 pr-4">All 6 required integration methods are represented fairly.</td>
+                                <td class="py-2 text-right font-bold text-[#ffcc00]">30</td>
+                            </tr>
+                            <tr class="border-b border-gray-700">
+                                <td class="py-2 pr-4 font-bold text-[#00ffcc] whitespace-nowrap">Game Mechanics</td>
+                                <td class="py-2 pr-4">The game is functional, easy to understand, and fun to play.</td>
+                                <td class="py-2 text-right font-bold text-[#ffcc00]">20</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2 pr-4 font-bold text-[#00ffcc] whitespace-nowrap">Aesthetics / Effort</td>
+                                <td class="py-2 pr-4">Professional look; high-quality digital assets.</td>
+                                <td class="py-2 text-right font-bold text-[#ffcc00]">10</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="mt-2 text-right font-bold text-white border-t border-gray-600 pt-2">TOTAL: 100 pts</div>
+                </div>
+            </div>
+            <button onclick="hideRulebook()"
+                    class="mt-6 w-full py-4 bg-[#ffcc00] text-black font-bold rounded-xl hover:bg-yellow-400">BACK TO DUNGEON</button>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="hidden flex flex-col h-screen">
+        <!-- HEADER -->
+        <div class="bg-[#1a1a3a] border-b-4 border-[#00ffcc] p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🏰</span>
+                <div>
+                    <span id="mode-display" class="font-bold text-xl"></span>
+                    <span id="room-display" class="ml-4 text-[#00ffcc]">ROOM <span id="current-room">1</span>/6</span>
+                </div>
+            </div>
+           
+            <div class="flex items-center gap-8">
+                <div class="flex items-center gap-2">
+                    <span class="text-red-400">❤️</span>
+                    <span id="player-hp" class="font-bold text-2xl">100</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[#00ffcc]">📜</span>
+                    <span id="scroll-count" class="font-bold text-2xl">3</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-yellow-400">⭐</span>
+                    <span id="score-display" class="font-bold text-2xl text-yellow-400">0</span>
+                </div>
+                <div onclick="viewSolutionKey()" class="cursor-pointer text-[#ffcc00] hover:underline">📖 SOLUTION KEY</div>
+            </div>
+
+            <!-- RESTART BUTTON -->
+            <button onclick="restartRun()"
+                    class="flex items-center gap-2 px-6 py-3 bg-[#ffcc00] hover:bg-yellow-400 text-black font-bold rounded-2xl text-lg shadow-lg transition-all">
+                🔄 RESTART RUN
+            </button>
+           
+            <button onclick="endGame()"
+                    class="px-6 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm">END ADVENTURE</button>
+        </div>
+
+        <!-- MAP -->
+        <div class="flex-1 flex items-center justify-center p-8 bg-[#0a0a2a]" id="map-container">
+            <div class="flex gap-8 items-center" id="map-rooms">
+                <!-- Dynamically filled -->
+            </div>
+        </div>
+
+        <!-- COMBAT SCREEN -->
+        <div id="combat-screen" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-40">
+            <div class="bg-[#1a1a3a] w-full max-w-4xl mx-4 rounded-3xl border-8 border-[#ff00cc] overflow-hidden">
+                <div class="p-6 flex justify-between items-center border-b border-gray-700">
+                    <div class="flex items-center gap-3">
+                        <span id="monster-emoji" class="text-5xl"></span>
+                        <div>
+                            <h3 id="monster-name" class="text-2xl font-bold"></h3>
+                            <p id="monster-technique" class="text-[#ffcc00]"></p>
+                        </div>
+                    </div>
+                    <div class="text-right min-w-[200px]">
+                        <div class="text-red-400 text-sm mb-1">HP: <span id="monster-hp" class="font-bold">300</span> / <span id="monster-maxhp">300</span></div>
+                        <div class="w-full bg-gray-800 rounded-full h-4 mb-2 overflow-hidden">
+                            <div id="monster-hp-fill" style="width:100%"></div>
+                        </div>
+                        <div id="difficulty-badge" class="px-3 py-1 rounded-full text-xs inline-block"></div>
+                    </div>
+                </div>
+               
+                <div class="p-8 bg-[#0a0a2a]">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="text-xs font-bold text-[#ffcc00]">TIME LEFT</div>
+                        <div class="flex-1 bg-gray-800 rounded-2xl overflow-hidden">
+                            <div id="timer-bar" class="timer-bar w-full"></div>
+                        </div>
+                        <div id="timer-text" class="font-bold text-2xl w-12 text-right">60</div>
+                    </div>
+
+                    <p class="text-center text-sm mb-2 text-gray-400">SOLVE THIS INTEGRAL <span id="problem-difficulty" class="text-xs ml-2"></span></p>
+                    <div id="problem-display" class="math text-center text-4xl mb-8 bg-black/50 p-8 rounded-2xl border border-[#00ffcc]"></div>
+                   
+                    <div id="hint-box" class="hidden bg-[#00ffcc]/10 border border-[#00ffcc] p-6 rounded-2xl mb-6 text-[#00ffcc] text-left"></div>
+
+                    <div id="streak-display" class="hidden text-center text-xl font-bold mb-4 streak-glow">
+                        🔥 <span id="streak-num">0</span>x COMBO!
+                    </div>
+
+                    <div class="flex justify-center gap-4">
+                        <input id="answer-input" type="text" placeholder="0.5 or 1/2"
+                               class="w-80 bg-black border-2 border-[#00ffcc] text-white text-center text-2xl rounded-2xl px-6 py-4 focus:outline-none">
+                        <button onclick="submitAnswer()"
+                                class="px-10 bg-[#00ffcc] text-black font-bold rounded-2xl text-xl hover:bg-[#00ccaa]">SUBMIT</button>
+                    </div>
+                   
+                    <div class="flex justify-center gap-6 mt-6">
+                        <button onclick="useHintScroll()" id="scroll-button"
+                                class="px-8 py-3 bg-[#ffcc00] text-black rounded-2xl flex items-center gap-2 hover:bg-yellow-400 font-bold text-sm">
+                            📜 FIRST STEP HINT (<span id="scroll-count-btn">3</span> left)
+                        </button>
+                    </div>
+                </div>
+               
+                <div class="p-4 flex justify-between text-sm">
+                    <button onclick="exitCombat()" class="px-6 py-2 text-gray-400">FLEE</button>
+                    <div id="combat-log" class="text-xs text-center flex-1"></div>
+                    <button onclick="forfeitGame()" class="px-6 py-2 text-red-400 font-bold">FORFEIT</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="end-screen" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50">
+        <div class="text-center bg-[#1a1a3a] p-12 rounded-3xl border-8 border-[#00ffcc] max-w-lg">
+            <div id="end-title" class="text-5xl mb-6"></div>
+            <p id="end-subtitle" class="text-2xl mb-8"></p>
+            <div class="bg-black/50 p-6 rounded-2xl mb-10">
+                <p class="text-[#00ffcc]">FINAL SCORE</p>
+                <div id="final-score" class="text-7xl font-bold text-[#ffcc00]"></div>
+            </div>
+            <div class="flex gap-6 justify-center">
+                <button onclick="playAgainAfterGameOver()" class="px-12 py-6 bg-[#00ffcc] text-black font-bold text-2xl rounded-3xl">PLAY AGAIN</button>
+                <button onclick="returnToMenu()" class="px-12 py-6 bg-transparent border-4 border-white text-white font-bold text-2xl rounded-3xl">MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function initTailwind() {
+            tailwind.config = { content: [], theme: { extend: {} } };
+        }
+
+        // Problem deck (unchanged)
+        let problemDeck = [
+            { id: 1, technique: "basic", difficulty: "bronze", problem: "\\int_0^1 x \\, dx", answer: "0.5", solution: "\\frac{1}{2}x^2 \\bigg|_0^1 = \\frac{1}{2}", hintText: "Explanation: Use the power rule for integration. The antiderivative of x is (1/2)x². Plug in the limits 0 to 1.", dmgMult: 1 },
+            { id: 2, technique: "basic", difficulty: "bronze", problem: "\\int_1^2 3x^2 \\, dx", answer: "7", solution: "x^3 \\bigg|_1^2 = 7", hintText: "Explanation: Power rule again. Multiply by 3/3 = 1, so antiderivative is x³. Evaluate from 1 to 2.", dmgMult: 1 },
+            { id: 3, technique: "basic", difficulty: "silver", problem: "\\int_0^{\\pi/2} \\sin(x) \\, dx", answer: "1", solution: "-\\cos(x) \\bigg|_0^{\\pi/2} = 1", hintText: "Explanation: Antiderivative of sin(x) is -cos(x). Plug in upper limit π/2 (cos=0) and lower limit 0 (cos=1).", dmgMult: 1.5 },
+            { id: 4, technique: "basic", difficulty: "silver", problem: "\\int_0^1 (2x + 3) \\, dx", answer: "4", solution: "x^2 + 3x \\bigg|_0^1 = 4", hintText: "Explanation: Integrate term by term using power rule. Antiderivative is x² + 3x. Evaluate from 0 to 1.", dmgMult: 1.5 },
+            { id: 5, technique: "basic", difficulty: "gold", problem: "\\int_0^2 e^x \\, dx", answer: "6.389", solution: "e^x \\bigg|_0^2 = e^2 - 1 \\approx 6.389", hintText: "Explanation: The integral of e^x is just e^x itself. Evaluate from 0 to 2: e²−1 ≈ 6.389.", dmgMult: 2 },
+            { id: 6, technique: "u_sub", difficulty: "bronze", problem: "\\int_0^1 2x(x^2+1)^3 \\, dx", answer: "3.75", solution: "Let u = x^2+1 → 15/4", hintText: "Explanation: This is u-substitution. Let u = x² + 1. Then du = 2x dx. Change limits (x=0 → u=1, x=1 → u=2). Integrate u³.", dmgMult: 1 },
+            { id: 7, technique: "u_sub", difficulty: "bronze", problem: "\\int_0^4 \\sqrt{x} \\, dx", answer: "16/3", solution: "u = x^{1/2} → 16/3", hintText: "Explanation: Let u = √x (so x = u², dx = 2u du). Change limits and simplify.", dmgMult: 1 },
+            { id: 8, technique: "u_sub", difficulty: "silver", problem: "\\int_0^4 \\frac{1}{2\\sqrt{x}} \\, dx", answer: "2", solution: "u = √x → 2", hintText: "Explanation: Let u = √x. Then du = (1/(2√x)) dx. Limits 0 to 2. Just integrate u.", dmgMult: 1.5 },
+            { id: 9, technique: "u_sub", difficulty: "gold", problem: "\\int_0^{\\pi/2} \\cos^2(x) \\sin(x) \\, dx", answer: "1/3", solution: "u = cos(x) → 1/3", hintText: "Explanation: Let u = cos(x), then du = -sin(x) dx. Limits flip from 1 to 0. Integrate -u² du.", dmgMult: 2 },
+            { id: 10, technique: "long_div", difficulty: "bronze", problem: "\\int_0^1 \\frac{x^2+3x+2}{x+1} \\, dx", answer: "2.5", solution: "Long division: x+2 → 5/2", hintText: "Explanation: Use polynomial long division first. The fraction simplifies to x + 2. Then integrate normally.", dmgMult: 1 },
+            { id: 11, technique: "long_div", difficulty: "silver", problem: "\\int_0^1 \\frac{x+2}{x^2+4x+3} \\, dx", answer: "0.5", solution: "Factor + partial fractions \\approx 0.5", hintText: "Explanation: Factor denominator as (x+1)(x+3). Use partial fractions: A/(x+1) + B/(x+3). You get A=B=1/2. Integrate logs from 0 to 1.", dmgMult: 1.5 },
+            { id: 12, technique: "long_div", difficulty: "gold", problem: "\\int_0^3 \\frac{x+5}{x^2+4} \\, dx", answer: "3", solution: "Split into log + arctan \\approx 3", hintText: "Explanation: Split the fraction: (x+5)/(x²+4) = x/(x²+4) + 5/(x²+4). First part gives (1/2)ln(x²+4), second gives (5/2)arctan(x/2). Evaluate from 0 to 3.", dmgMult: 2 },
+            { id: 13, technique: "ibp", difficulty: "bronze", problem: "\\int_0^1 x e^x \\, dx", answer: "1", solution: "u=x, dv=e^x dx → 1", hintText: "Explanation: Integration by Parts. Choose u = x, dv = e^x dx. Then du = dx, v = e^x. Use formula uv - ∫v du.", dmgMult: 1 },
+            { id: 14, technique: "ibp", difficulty: "silver", problem: "\\int_0^{\\pi} x \\sin(x) \\, dx", answer: "3.14159", solution: "IBP = \\pi \\approx 3.14159", hintText: "Explanation: Integration by Parts. Let u=x, dv=sin(x)dx → du=dx, v=−cos(x). Result is π ≈ 3.14159.", dmgMult: 1.5 },
+            { id: 15, technique: "ibp", difficulty: "gold", problem: "\\int_0^2 x^2 \\ln(x) \\, dx", answer: "0.959", solution: "IBP = \\frac{8}{3}\\ln 2 - \\frac{8}{9} \\approx 0.959", hintText: "Explanation: Integration by Parts. Let u = ln(x), dv = x² dx → v = x³/3. The boundary term at x=0 vanishes (x³ln x → 0). Result: 8ln(2)/3 − 8/9 ≈ 0.959.", dmgMult: 2 },
+            { id: 16, technique: "partial", difficulty: "bronze", problem: "\\int_0^2 \\frac{1}{(x+1)(x+2)} \\, dx", answer: "0.405", solution: "Partial = \\ln(3/2) \\approx 0.405", hintText: "Explanation: Partial fractions: 1/((x+1)(x+2)) = A/(x+1) + B/(x+2). Solve: A=1, B=−1. Integrate logs from 0 to 2: ln(3)−ln(4)−ln(1)+ln(2) = ln(3/2) ≈ 0.405.", dmgMult: 1 },
+            { id: 17, technique: "partial", difficulty: "silver", problem: "\\int_0^2 \\frac{x+3}{(x+1)(x+2)} \\, dx", answer: "1.5", solution: "Partial = \\ln(9/2) \\approx 1.5", hintText: "Explanation: Partial fractions with linear factors. (x+3)/((x+1)(x+2)) = A/(x+1) + B/(x+2). Solve: A=2, B=−1. Integrate logs from 0 to 2: 2ln(3)−ln(4)+ln(2) = ln(9/2) ≈ 1.504.", dmgMult: 1.5 },
+            { id: 18, technique: "partial", difficulty: "gold", problem: "\\int_0^1 \\frac{2x+1}{(x^2+1)(x+1)} \\, dx", answer: "1", solution: "Quadratic partial \\approx 1", hintText: "Explanation: Partial fractions with irreducible quadratic (x²+1). Write (2x+1)/((x²+1)(x+1)) = (Ax+B)/(x²+1) + C/(x+1). Solve: A=1/2, B=3/2, C=−1/2. Integrate to get ln + arctan terms ≈ 1.", dmgMult: 2 },
+            { id: 19, technique: "boss", difficulty: "legendary", problem: "\\int_0^1 \\frac{1}{x^4 + 1} \\, dx", answer: "0.867", solution: "Factor + partial fractions", hintText: "Explanation: Hard one! Factor x⁴+1 into two quadratics. Then partial fractions with 4 unknowns (A,B,C,D). Complete the square twice and integrate arctan + log terms.", dmgMult: 3 },
+            { id: 20, technique: "boss", difficulty: "legendary", problem: "\\int_0^1 \\frac{x^2+1}{(x^2+2x+2)(x^2-2x+2)} \\, dx", answer: "0.785", solution: "Partial + complete square", hintText: "Explanation: Partial fractions on two quadratics. Complete the square on each denominator to get arctan forms.", dmgMult: 3 },
+            { id: 21, technique: "boss", difficulty: "legendary", problem: "\\int_0^{\\pi/2} \\frac{\\sin(x)}{\\cos^2(x)+1} \\, dx", answer: "0.785", solution: "u-sub + partial + arctan", hintText: "Explanation: Substitution u = cos(x) first, then the new integral needs partial fractions and arctan.", dmgMult: 3 },
+            { id: 22, technique: "boss", difficulty: "legendary", problem: "\\int_0^1 \\frac{x^2}{x^4+1} \\, dx", answer: "0.244", solution: "Partial fractions on x^4+1 \\approx 0.244", hintText: "Factor x⁴+1 into two quadratics. Note that ∫₀¹1/(x⁴+1)dx + ∫₀¹x²/(x⁴+1)dx = π/(2√2). Use that and the known value of the first integral.", dmgMult: 3 },
+            { id: 23, technique: "boss", difficulty: "legendary", problem: "\\int_0^{\\pi} e^{-x} \\cos(x) \\, dx", answer: "0.522", solution: "IBP twice \\to \\frac{1+e^{-\\pi}}{2} \\approx 0.522", hintText: "IBP twice (tabular method). Let I=∫e^{−x}cos(x)dx. After two rounds of IBP you get 2I = e^{−x}(sin x − cos x), or set up the equation I = (1+e^{−π})/2 ≈ 0.522.", dmgMult: 3 },
+            // basic bronze
+            { id: 24, technique: "basic", difficulty: "bronze", problem: "\\int_0^2 x^3 \\, dx", answer: "4", solution: "\\frac{x^4}{4}\\bigg|_0^2 = 4", hintText: "Power rule: antiderivative of x³ is x⁴/4. Evaluate at x=2: 16/4 = 4.", dmgMult: 1 },
+            { id: 25, technique: "basic", difficulty: "bronze", problem: "\\int_0^3 (2x+1) \\, dx", answer: "12", solution: "x^2+x\\bigg|_0^3 = 12", hintText: "Integrate term by term: antiderivative is x²+x. Evaluate from 0 to 3: 9+3 = 12.", dmgMult: 1 },
+            { id: 26, technique: "basic", difficulty: "bronze", problem: "\\int_1^4 \\sqrt{x} \\, dx", answer: "4.667", solution: "\\frac{2}{3}x^{3/2}\\bigg|_1^4 = \\frac{14}{3} \\approx 4.667", hintText: "Rewrite as x^(1/2). Power rule gives (2/3)x^(3/2). Evaluate: (2/3)(8) − (2/3)(1) = 14/3 ≈ 4.667.", dmgMult: 1 },
+            // basic silver
+            { id: 27, technique: "basic", difficulty: "silver", problem: "\\int_0^{\\pi} \\cos(x) \\, dx", answer: "0", solution: "\\sin(x)\\bigg|_0^{\\pi} = 0", hintText: "Antiderivative of cos(x) is sin(x). sin(π) − sin(0) = 0 − 0 = 0.", dmgMult: 1.5 },
+            { id: 28, technique: "basic", difficulty: "silver", problem: "\\int_0^1 (3x^2+4x) \\, dx", answer: "3", solution: "x^3+2x^2\\bigg|_0^1 = 3", hintText: "Integrate term by term: antiderivative is x³+2x². Evaluate from 0 to 1: 1+2 = 3.", dmgMult: 1.5 },
+            { id: 29, technique: "basic", difficulty: "silver", problem: "\\int_1^e \\frac{1}{x} \\, dx", answer: "1", solution: "\\ln x\\bigg|_1^e = 1", hintText: "Antiderivative of 1/x is ln|x|. ln(e) − ln(1) = 1 − 0 = 1.", dmgMult: 1.5 },
+            // basic gold
+            { id: 30, technique: "basic", difficulty: "gold", problem: "\\int_0^1 \\frac{1}{1+x^2} \\, dx", answer: "0.785", solution: "\\arctan(x)\\bigg|_0^1 = \\frac{\\pi}{4} \\approx 0.785", hintText: "Antiderivative of 1/(1+x²) is arctan(x). arctan(1) − arctan(0) = π/4 ≈ 0.785.", dmgMult: 2 },
+            { id: 31, technique: "basic", difficulty: "gold", problem: "\\int_0^{\\pi/2} \\sin^2(x) \\, dx", answer: "0.785", solution: "\\frac{x}{2}-\\frac{\\sin 2x}{4}\\bigg|_0^{\\pi/2} = \\frac{\\pi}{4} \\approx 0.785", hintText: "Use identity sin²(x) = (1−cos(2x))/2. Antiderivative is x/2 − sin(2x)/4. Evaluate from 0 to π/2: π/4 ≈ 0.785.", dmgMult: 2 },
+            { id: 32, technique: "basic", difficulty: "gold", problem: "\\int_1^4 \\frac{2}{\\sqrt{x}} \\, dx", answer: "4", solution: "4\\sqrt{x}\\bigg|_1^4 = 4", hintText: "Rewrite as 2x^(−1/2). Antiderivative is 4√x. Evaluate: 4(2) − 4(1) = 4.", dmgMult: 2 },
+            // u-sub bronze
+            { id: 33, technique: "u_sub", difficulty: "bronze", problem: "\\int_0^{\\pi/4} \\sin(2x) \\, dx", answer: "0.5", solution: "-\\frac{\\cos 2x}{2}\\bigg|_0^{\\pi/4} = \\frac{1}{2}", hintText: "Let u=2x, du=2dx. Integral becomes (1/2)∫sin(u)du = −cos(2x)/2. Evaluate from 0 to π/4: 0 + 1/2 = 1/2.", dmgMult: 1 },
+            { id: 34, technique: "u_sub", difficulty: "bronze", problem: "\\int_0^2 \\frac{2x}{x^2+1} \\, dx", answer: "1.609", solution: "\\ln(x^2+1)\\bigg|_0^2 = \\ln 5 \\approx 1.609", hintText: "Let u=x²+1, du=2x dx. Limits: u=1 to 5. Integral becomes ∫du/u = ln5 ≈ 1.609.", dmgMult: 1 },
+            { id: 35, technique: "u_sub", difficulty: "bronze", problem: "\\int_0^1 e^{3x} \\, dx", answer: "6.362", solution: "\\frac{e^3-1}{3} \\approx 6.362", hintText: "Let u=3x, du=3dx. Integral becomes (1/3)∫e^u du = (1/3)[e^u]₀³ = (e³−1)/3 ≈ 6.362.", dmgMult: 1 },
+            // u-sub silver
+            { id: 36, technique: "u_sub", difficulty: "silver", problem: "\\int_0^1 x e^{-x^2} \\, dx", answer: "0.316", solution: "\\frac{1-e^{-1}}{2} \\approx 0.316", hintText: "Let u=−x², du=−2x dx. Limits: u=0 to −1. Integral: (−1/2)[e^u]₀^{−1} = (1−e⁻¹)/2 ≈ 0.316.", dmgMult: 1.5 },
+            { id: 37, technique: "u_sub", difficulty: "silver", problem: "\\int_0^{\\pi/2} \\sin^3(x) \\, dx", answer: "0.667", solution: "u=\\cos x \\to \\frac{2}{3}", hintText: "Write sin³(x) = sin(x)(1−cos²(x)). Let u=cos(x), du=−sin(x)dx. Limits flip: 1→0. Integral: ∫₀¹(1−u²)du = 2/3.", dmgMult: 1.5 },
+            { id: 38, technique: "u_sub", difficulty: "silver", problem: "\\int_0^{\\pi/4} \\tan(x) \\, dx", answer: "0.347", solution: "u=\\cos x \\to \\frac{\\ln 2}{2} \\approx 0.347", hintText: "Write tan(x) = sin(x)/cos(x). Let u=cos(x), du=−sin(x)dx. Integral: −[ln|u|]₁^{1/√2} = (ln2)/2 ≈ 0.347.", dmgMult: 1.5 },
+            // u-sub gold
+            { id: 39, technique: "u_sub", difficulty: "gold", problem: "\\int_0^1 \\frac{x^3}{\\sqrt{1-x^4}} \\, dx", answer: "0.5", solution: "u=1-x^4 \\to \\frac{1}{2}", hintText: "Let u=1−x⁴, du=−4x³dx. Limits: u=1→0. Integral: (−1/4)∫u^{−1/2}du = (1/4)(2√u)|₀¹ = 1/2.", dmgMult: 2 },
+            { id: 40, technique: "u_sub", difficulty: "gold", problem: "\\int_0^{\\pi/4} \\sec^2(x)\\, e^{\\tan(x)} \\, dx", answer: "1.718", solution: "u=\\tan x \\to e-1 \\approx 1.718", hintText: "Let u=tan(x), du=sec²(x)dx. Limits: u=0→1. Integral: ∫₀¹ e^u du = e−1 ≈ 1.718.", dmgMult: 2 },
+            // long division bronze
+            { id: 41, technique: "long_div", difficulty: "bronze", problem: "\\int_1^3 \\frac{x^2+x-2}{x+2} \\, dx", answer: "2", solution: "x-1 \\to 2", hintText: "Factor numerator: x²+x−2 = (x+2)(x−1). Fraction simplifies to (x−1). Integrate: [x²/2−x]₁³ = (4.5−3)−(0.5−1) = 2.", dmgMult: 1 },
+            { id: 42, technique: "long_div", difficulty: "bronze", problem: "\\int_0^1 \\frac{x^2+2x+1}{x+1} \\, dx", answer: "1.5", solution: "(x+1)^2/(x+1)=x+1 \\to \\frac{3}{2}", hintText: "Numerator factors as (x+1)². Fraction simplifies to (x+1). Integrate: [x²/2+x]₀¹ = 0.5+1 = 1.5.", dmgMult: 1 },
+            // long division silver
+            { id: 43, technique: "long_div", difficulty: "silver", problem: "\\int_0^1 \\frac{x+1}{x^2+2x+5} \\, dx", answer: "0.235", solution: "\\frac{1}{2}\\ln\\frac{8}{5} \\approx 0.235", hintText: "Notice d/dx(x²+2x+5) = 2(x+1). So this is (1/2)∫f'/f dx = (1/2)ln(f). Evaluate: (1/2)(ln8−ln5) ≈ 0.235.", dmgMult: 1.5 },
+            { id: 44, technique: "long_div", difficulty: "silver", problem: "\\int_0^1 \\frac{3x+1}{(x+1)(x+2)} \\, dx", answer: "0.641", solution: "Partial: -2/(x+1)+5/(x+2) \\to 5\\ln 3-7\\ln 2 \\approx 0.641", hintText: "Partial fractions: A/(x+1)+B/(x+2). Solve: A=−2, B=5. Integrate: [−2ln(x+1)+5ln(x+2)]₀¹ = 5ln3−7ln2 ≈ 0.641.", dmgMult: 1.5 },
+            // long division gold
+            { id: 45, technique: "long_div", difficulty: "gold", problem: "\\int_0^1 \\frac{x^3+1}{x^2+1} \\, dx", answer: "0.938", solution: "x+\\frac{1-x}{x^2+1} \\to \\frac{1}{2}+\\frac{\\pi}{4}-\\frac{\\ln 2}{2} \\approx 0.938", hintText: "Long divide: (x³+1)÷(x²+1) = x remainder (1−x). Split: ∫x dx + ∫(1−x)/(x²+1)dx = x²/2 + arctan(x) − (1/2)ln(x²+1). Evaluate 0 to 1.", dmgMult: 2 },
+            // IBP bronze
+            { id: 46, technique: "ibp", difficulty: "bronze", problem: "\\int_0^1 x \\cos(x) \\, dx", answer: "0.381", solution: "\\sin(1)+\\cos(1)-1 \\approx 0.381", hintText: "IBP: u=x, dv=cos(x)dx → v=sin(x). Result: [x sin x]₀¹ − ∫sin(x)dx = sin(1)+cos(1)−1 ≈ 0.381.", dmgMult: 1 },
+            { id: 47, technique: "ibp", difficulty: "bronze", problem: "\\int_1^e \\ln(x) \\, dx", answer: "1", solution: "[x\\ln x - x]_1^e = 1", hintText: "IBP: u=ln(x), dv=dx → v=x. Result: [x ln x]₁^e − [x]₁^e = (e − 0) − (e−1) = 1.", dmgMult: 1 },
+            // IBP silver
+            { id: 48, technique: "ibp", difficulty: "silver", problem: "\\int_0^1 x^2 e^x \\, dx", answer: "0.718", solution: "IBP twice \\to e-2 \\approx 0.718", hintText: "IBP twice. First: u=x², dv=e^x dx. Then IBP on ∫2xe^x dx. Result: x²e^x − 2xe^x + 2e^x evaluated 0 to 1 = e−2 ≈ 0.718.", dmgMult: 1.5 },
+            { id: 49, technique: "ibp", difficulty: "silver", problem: "\\int_0^{\\pi/2} x \\cos(x) \\, dx", answer: "0.571", solution: "IBP: \\frac{\\pi}{2}-1 \\approx 0.571", hintText: "IBP: u=x, dv=cos(x)dx → v=sin(x). Result: [x sin x]₀^{π/2} − ∫sin(x)dx = π/2 − 1 ≈ 0.571.", dmgMult: 1.5 },
+            // IBP gold
+            { id: 50, technique: "ibp", difficulty: "gold", problem: "\\int_0^1 x \\arctan(x) \\, dx", answer: "0.285", solution: "IBP: \\frac{\\pi}{4}-\\frac{1}{2} \\approx 0.285", hintText: "IBP: u=arctan(x), dv=x dx → v=x²/2. Result: [x²arctan(x)/2]₀¹ − ∫x²/(2(1+x²))dx. The second integral = (1/2)(1−π/4). Final answer: π/4−1/2 ≈ 0.285.", dmgMult: 2 },
+            // partial fractions bronze
+            { id: 51, technique: "partial", difficulty: "bronze", problem: "\\int_0^1 \\frac{1}{(x+2)(x+3)} \\, dx", answer: "0.118", solution: "\\ln(9/8) \\approx 0.118", hintText: "Partial fractions: A/(x+2)+B/(x+3). Solve: A=1, B=−1. Integrate logs: [ln(x+2)−ln(x+3)]₀¹ = ln(9/8) ≈ 0.118.", dmgMult: 1 },
+            { id: 52, technique: "partial", difficulty: "bronze", problem: "\\int_0^2 \\frac{2}{(x+1)(x+3)} \\, dx", answer: "0.588", solution: "\\ln(9/5) \\approx 0.588", hintText: "Partial fractions: A/(x+1)+B/(x+3). Solve: A=1, B=−1. Integrate: [ln(x+1)−ln(x+3)]₀² = ln(9/5) ≈ 0.588.", dmgMult: 1 },
+            // partial fractions silver
+            { id: 53, technique: "partial", difficulty: "silver", problem: "\\int_0^1 \\frac{2x+3}{(x+1)(x+2)} \\, dx", answer: "1.099", solution: "A=1,B=1 \\to \\ln 3 \\approx 1.099", hintText: "Partial fractions: A/(x+1)+B/(x+2). Solve: A=1, B=1. Integrate: [ln(x+1)+ln(x+2)]₀¹ = ln2+ln3−ln2 = ln3 ≈ 1.099.", dmgMult: 1.5 },
+            { id: 54, technique: "partial", difficulty: "silver", problem: "\\int_1^3 \\frac{1}{(x+1)(x+3)} \\, dx", answer: "0.144", solution: "A=1/2,B=-1/2 \\to \\ln 2 - \\frac{\\ln 3}{2} \\approx 0.144", hintText: "Partial fractions: A/(x+1)+B/(x+3). Solve: A=1/2, B=−1/2. Integrate logs from 1 to 3: ln2 − (ln3)/2 ≈ 0.144.", dmgMult: 1.5 },
+            // partial fractions gold
+            { id: 55, technique: "partial", difficulty: "gold", problem: "\\int_0^1 \\frac{x+2}{(x^2+1)(x+1)} \\, dx", answer: "1.351", solution: "A=-1/2,B=3/2,C=1/2 \\to \\frac{\\ln 2}{4}+\\frac{3\\pi}{8} \\approx 1.351", hintText: "Partial fractions: (x+2)/((x²+1)(x+1)) = (Ax+B)/(x²+1)+C/(x+1). Solve: A=−1/2, B=3/2, C=1/2. Integrate to get −(1/4)ln(x²+1) + (3/2)arctan(x) + (1/2)ln(x+1).", dmgMult: 2 }
+        ];
+
+        let currentMode = 'AB';
+        let playerHP = 100;
+        let scrolls = 3;
+        let currentRoomIndex = 0;
+        let rooms = [];
+        let currentMonster = null;
+        let currentProblem = null;
+        let usedScrollThisRoom = false;
+        let score = 0;
+        let availableProblems = {};
+        let timerInterval = null;
+        let timeLeft = 60;
+        let musicOn = false;
+        let audioContext;
+        let streak = 0;
+        let streakMultiplier = 1;
+        let bossHitsLanded = 0;
+
+        function initAudio() {
+            if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playSFX(type) {
+            initAudio();
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+
+            if (type === 'correct') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+                gain.gain.value = 0.8;
+                oscillator.start();
+                gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.4);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            }
+            else if (type === 'wrong') {
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                oscillator.frequency.linearRampToValueAtTime(150, audioContext.currentTime + 0.6);
+                gain.gain.value = 0.6;
+                oscillator.start();
+                gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.8);
+                oscillator.stop(audioContext.currentTime + 1);
+            }
+            else if (type === 'scroll') {
+                oscillator.type = 'triangle';
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                gain.gain.value = 0.7;
+                oscillator.start();
+                gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 1.2);
+                oscillator.stop(audioContext.currentTime + 1.4);
+            }
+            else if (type === 'timeup') {
+                oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                gain.gain.value = 0.7;
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.3);
+            }
+            else if (type === 'win') {
+                oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+                oscillator.frequency.linearRampToValueAtTime(1200, audioContext.currentTime + 0.8);
+                gain.gain.value = 0.5;
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 1);
+            }
+            else if (type === 'gameover') {
+                oscillator.frequency.setValueAtTime(500, audioContext.currentTime);
+                oscillator.frequency.linearRampToValueAtTime(200, audioContext.currentTime + 0.8);
+                gain.gain.value = 0.4;
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 1);
+            }
+        }
+
+        function showFloatingText(text, color, x, y) {
+            const el = document.createElement('div');
+            el.textContent = text;
+            el.style.cssText = `position:fixed;left:${x}px;top:${y}px;color:${color};font-size:1.4rem;font-weight:bold;pointer-events:none;z-index:9999;animation:floatUp 1s ease-out forwards;font-family:'Press Start 2P',system-ui;white-space:nowrap;`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        function shakeScreen() {
+            const cs = document.getElementById('combat-screen');
+            cs.classList.add('shake');
+            setTimeout(() => cs.classList.remove('shake'), 400);
+        }
+
+        function updateStreakDisplay() {
+            const el = document.getElementById('streak-display');
+            const numEl = document.getElementById('streak-num');
+            if (streak >= 2) {
+                el.classList.remove('hidden');
+                numEl.textContent = streak;
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        function updateScoreDisplay() {
+            const el = document.getElementById('score-display');
+            if (el) el.textContent = score;
+        }
+
+        function resetStreak() {
+            streak = 0;
+            streakMultiplier = 1;
+            updateStreakDisplay();
+        }
+
+        function getMonsterCombatEl() {
+            return document.getElementById('combat-screen').querySelector('.rounded-3xl');
+        }
+
+        function checkMonsterEnrage() {
+            const pct = currentMonster.hp / currentMonster.maxHp;
+            const el = document.getElementById('monster-emoji');
+            if (pct < 0.33 && currentMonster.hp > 0) {
+                getMonsterCombatEl().style.borderColor = '#ff4400';
+                el.style.filter = 'drop-shadow(0 0 12px #ff4400)';
+                el.style.animation = 'bossPulse 0.4s infinite alternate';
+            }
+        }
+
+        function normalizeAnswer(input) {
+            input = input.trim().toLowerCase().replace(/\s/g, '');
+            // Support common math constants in user input
+            input = input.replace(/\\pi/g, String(Math.PI));
+            input = input.replace(/\bpi\b/g, String(Math.PI));
+            if (input.includes('/')) {
+                const parts = input.split('/');
+                if (parts.length === 2) {
+                    const num = parseFloat(parts[0]);
+                    const den = parseFloat(parts[1]);
+                    if (!isNaN(num) && !isNaN(den) && den !== 0) return num / den;
+                }
+            }
+            return parseFloat(input);
+        }
+
+        function isAnswerCorrect(userInput, correctStr) {
+            const userNum = normalizeAnswer(userInput);
+            let correctNum = normalizeAnswer(correctStr);
+            if (isNaN(userNum) || isNaN(correctNum)) return userInput.trim().toLowerCase() === correctStr.toLowerCase();
+            return Math.abs(userNum - correctNum) < 0.05;
+        }
+
+        // STRICT AB MODE: only Basic, U-Sub, Long Division + Boss. No IBP or Partial stages exist.
+        function generateRooms(mode) {
+            const base = [
+                { num: 1, technique: "basic", difficulty: "bronze", emoji: "🧌" },
+                { num: 2, technique: "u_sub", difficulty: "silver", emoji: "🪄" },
+                { num: 3, technique: "long_div", difficulty: "gold", emoji: "🧙" }
+            ];
+            if (mode === 'BC') {
+                return [...base,
+                    { num: 4, technique: "ibp", difficulty: "silver", emoji: "⚔️" },
+                    { num: 5, technique: "partial", difficulty: "gold", emoji: "🔮" },
+                    { num: 6, technique: "boss", difficulty: "legendary", emoji: "🐉" }
+                ];
+            }
+            // AB mode: only AB techniques + boss (IBP and Partial stages do NOT exist)
+            return [...base,
+                { num: 4, technique: "u_sub", difficulty: "gold", emoji: "🪄" },
+                { num: 5, technique: "long_div", difficulty: "gold", emoji: "🧙" },
+                { num: 6, technique: "boss", difficulty: "legendary", emoji: "🐉" }
+            ];
+        }
+
+        function startGame(mode) {
+            currentMode = mode;
+            playerHP = 100;
+            scrolls = 3;
+            currentRoomIndex = 0;
+            rooms = generateRooms(mode);
+            score = 0;
+            usedScrollThisRoom = false;
+            availableProblems = {};
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('mode-display').innerHTML = `${mode} MODE`;
+            renderMap();
+            MathJax.typesetPromise();
+            updatePlayerStats();
+        }
+
+        function renderMap() {
+            const container = document.getElementById('map-rooms');
+            container.innerHTML = '';
+            rooms.forEach((room, i) => {
+                const isCompleted = i < currentRoomIndex;
+                const isCurrent = i === currentRoomIndex;
+                const isBoss = room.technique === "boss";
+                const tooltip = `${room.technique.toUpperCase()} — ${room.difficulty.toUpperCase()} MONSTER`;
+                const div = document.createElement('div');
+                div.className = `room flex flex-col items-center cursor-pointer ${isCompleted ? 'opacity-50' : ''} ${isBoss && isCurrent ? 'boss-glow' : ''}`;
+                div.title = tooltip;
+                div.innerHTML = `
+                    <div class="w-16 h-16 flex items-center justify-center text-6xl bg-[#1a1a3a] border-4 ${isCurrent ? (isBoss ? 'border-[#ff00cc]' : 'border-[#ffcc00]') : 'border-gray-600'} rounded-2xl mb-2 ${isBoss ? 'boss-glow' : ''}">
+                        ${room.emoji}
+                    </div>
+                    <div class="text-xs font-bold text-center">
+                        ROOM ${room.num}<br>
+                        <span class="${isBoss ? 'text-[#ff00cc]' : 'text-[#00ffcc]'}">${room.technique.toUpperCase()}</span>
+                    </div>
+                `;
+                if (isCurrent || isCompleted) div.onclick = () => enterRoom(i);
+                container.appendChild(div);
+                if (i < rooms.length - 1) {
+                    const line = document.createElement('div');
+                    line.className = `h-2 w-12 mt-8 bg-gradient-to-r ${isCompleted ? 'from-[#00ffcc]' : 'from-gray-600'} to-transparent`;
+                    container.appendChild(line);
+                }
+            });
+        }
+
+        function pickNewProblem(room) {
+            const key = `${room.technique}-${room.difficulty}`;
+            const strictFilter = p => p.technique === room.technique && (room.technique === "boss" || p.difficulty === room.difficulty);
+            if (!availableProblems[key]) availableProblems[key] = problemDeck.filter(strictFilter);
+            if (availableProblems[key].length === 0) availableProblems[key] = problemDeck.filter(strictFilter);
+            const idx = Math.floor(Math.random() * availableProblems[key].length);
+            return availableProblems[key].splice(idx, 1)[0];
+        }
+
+        function getRoomTime() {
+            if (!rooms.length) return 60;
+            if (rooms[currentRoomIndex] && rooms[currentRoomIndex].technique === 'boss') return 180;
+            const nonBossRooms = rooms.filter(r => r.technique !== 'boss');
+            const nonBossIndex = rooms.slice(0, currentRoomIndex).filter(r => r.technique !== 'boss').length;
+            const progress = nonBossRooms.length > 1 ? nonBossIndex / (nonBossRooms.length - 1) : 0;
+            return Math.round(45 + progress * 45); // 45s → 90s for non-boss rooms
+        }
+
+        let roomMaxTime = 60;
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            roomMaxTime = getRoomTime();
+            timeLeft = roomMaxTime;
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerUI();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeUp();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            const percent = (timeLeft / roomMaxTime) * 100;
+            document.getElementById('timer-bar').style.width = percent + '%';
+            document.getElementById('timer-text').textContent = timeLeft;
+        }
+
+        function timeUp() {
+            playSFX('timeup');
+            resetStreak();
+            shakeScreen();
+            const log = document.getElementById('combat-log');
+            log.innerHTML = `<span class="text-red-400">⏰ TIME'S UP! Monster strikes back! -${currentMonster.damage} HP</span>`;
+            playerHP -= currentMonster.damage;
+            updatePlayerStats();
+            showFloatingText(`-${currentMonster.damage} HP`, '#ff4444', window.innerWidth / 2 - 60, window.innerHeight * 0.45);
+            setTimeout(() => {
+                if (playerHP <= 0) { gameOver('hp'); return; }
+                updateMonsterHP();
+                currentProblem = pickNewProblem(rooms[currentRoomIndex]);
+                loadNewProblem();
+            }, 1200);
+        }
+
+        function loadNewProblem() {
+            const probEl = document.getElementById('problem-display');
+            probEl.innerHTML = `\\[${currentProblem.problem}\\]`;
+            MathJax.typesetPromise([probEl]);
+            document.getElementById('problem-difficulty').innerHTML = `(${currentProblem.difficulty.toUpperCase()})`;
+            document.getElementById('hint-box').classList.add('hidden');
+            document.getElementById('answer-input').value = '';
+            startTimer();
+        }
+
+        function enterRoom(index) {
+            currentRoomIndex = index;
+            const room = rooms[index];
+            currentProblem = pickNewProblem(room);
+            const isBoss = room.technique === "boss";
+            currentMonster = {
+                name: isBoss ? "🐉 THE CALCULUS OVERLORD (FINAL BOSS)" : `${room.difficulty.toUpperCase()} ${room.technique.toUpperCase()} GOLEM`,
+                hp: isBoss ? 300 : (room.difficulty === 'bronze' ? 60 : room.difficulty === 'silver' ? 90 : 130),
+                maxHp: isBoss ? 300 : (room.difficulty === 'bronze' ? 60 : room.difficulty === 'silver' ? 90 : 130),
+                damage: isBoss ? 40 : 25,
+                emoji: room.emoji,
+                technique: room.technique
+            };
+            usedScrollThisRoom = false;
+            bossHitsLanded = 0;
+            resetStreak();
+            document.getElementById('combat-screen').classList.remove('hidden');
+            document.getElementById('monster-name').textContent = currentMonster.name;
+            document.getElementById('monster-emoji').textContent = currentMonster.emoji;
+            document.getElementById('monster-technique').innerHTML = `Technique: <span class="uppercase">${room.technique === "boss" ? "ALL TECHNIQUES" : room.technique}</span>`;
+            const badge = document.getElementById('difficulty-badge');
+            badge.className = `px-3 py-1 rounded-full text-xs ${isBoss ? 'bg-[#ff00cc] text-white' : 'bg-yellow-300 text-black'}`;
+            badge.innerHTML = isBoss ? 'LEGENDARY BOSS' : room.difficulty.toUpperCase();
+            loadNewProblem();
+            document.getElementById('monster-maxhp').textContent = currentMonster.maxHp;
+            const fill = document.getElementById('monster-hp-fill');
+            if (fill) fill.style.width = '100%';
+            const combatEl = getMonsterCombatEl();
+            if (combatEl) combatEl.style.borderColor = '';
+            document.getElementById('monster-emoji').style.filter = '';
+            document.getElementById('monster-emoji').style.animation = '';
+            updateMonsterHP();
+            document.getElementById('combat-log').innerHTML = isBoss ? `<span class="text-[#ff00cc]">⚠️ 5+ MINUTES EVEN FOR EXPERTS!</span>` : '';
+            document.getElementById('scroll-button').disabled = scrolls <= 0;
+        }
+
+        function updateMonsterHP() {
+            const hp = Math.max(0, Math.floor(currentMonster.hp));
+            document.getElementById('monster-hp').textContent = hp;
+            const pct = (hp / currentMonster.maxHp) * 100;
+            const fill = document.getElementById('monster-hp-fill');
+            if (fill) fill.style.width = pct + '%';
+            checkMonsterEnrage();
+        }
+
+        function updatePlayerStats() {
+            document.getElementById('player-hp').textContent = Math.max(0, Math.floor(playerHP));
+            document.getElementById('scroll-count').textContent = scrolls;
+            const btn = document.getElementById('scroll-count-btn');
+            if (btn) btn.textContent = scrolls;
+            const scrollBtn = document.getElementById('scroll-button');
+            if (scrollBtn) scrollBtn.disabled = scrolls <= 0 || usedScrollThisRoom;
+            updateScoreDisplay();
+        }
+
+        function submitAnswer() {
+            if (timerInterval) clearInterval(timerInterval);
+            const input = document.getElementById('answer-input').value;
+            const log = document.getElementById('combat-log');
+            const isBossRoom = currentMonster.technique === 'boss';
+            const speedBonus = 0.7 + 0.3 * (timeLeft / roomMaxTime);
+
+            if (isAnswerCorrect(input, currentProblem.answer)) {
+                let damage, scoreGain, critText = '', streakText = '';
+
+                if (isBossRoom) {
+                    // Boss dies in exactly 3 correct answers — fixed damage, no crit/streak
+                    damage = currentMonster.maxHp / 3;
+                    bossHitsLanded++;
+                    scoreGain = 50;
+                    score += scoreGain;
+                    playSFX('correct');
+                    updateScoreDisplay();
+                    log.innerHTML = `<span class="text-[#ff00cc] text-xl">⚔️ HIT ${bossHitsLanded}/3 LANDED! +${scoreGain}pts</span>`;
+                } else {
+                    streak++;
+                    streakMultiplier = Math.min(1 + (streak - 1) * 0.3, 3);
+                    const isCrit = Math.random() < 0.15;
+                    damage = currentMonster.maxHp * 0.35 * currentProblem.dmgMult * streakMultiplier * (isCrit ? 2 : 1) * speedBonus;
+                    scoreGain = Math.round(10 * currentProblem.dmgMult * streakMultiplier * speedBonus * (isCrit ? 2 : 1));
+                    score += scoreGain;
+                    playSFX('correct');
+                    updateScoreDisplay();
+                    updateStreakDisplay();
+                    critText = isCrit ? ' ⚡ CRITICAL!' : '';
+                    streakText = streak >= 2 ? ` 🔥${streak}x COMBO!` : '';
+                    log.innerHTML = `<span class="text-[#00ffcc]">✅ CORRECT!${critText}${streakText} +${scoreGain}pts</span>`;
+                }
+
+                currentMonster.hp = Math.max(0, currentMonster.hp - damage);
+
+                const monRect = document.getElementById('monster-emoji').getBoundingClientRect();
+                const dmgLabel = isBossRoom ? `⚔️ HIT ${bossHitsLanded}/3` : (critText ? `💥 CRIT -${Math.floor(damage)}` : `-${Math.floor(damage)}`);
+                showFloatingText(dmgLabel, isBossRoom ? '#ff00cc' : (critText ? '#ffcc00' : '#00ffcc'), monRect.left - 10, monRect.top - 20);
+
+                setTimeout(() => {
+                    updateMonsterHP();
+                    if (currentMonster.hp <= 0) winCombat();
+                    else {
+                        currentProblem = pickNewProblem(rooms[currentRoomIndex]);
+                        loadNewProblem();
+                    }
+                }, 1200);
+            } else {
+                resetStreak();
+                playSFX('wrong');
+                shakeScreen();
+                log.innerHTML = `<span class="text-red-400">❌ WRONG! Monster strikes back! -${currentMonster.damage} HP</span>`;
+                playerHP -= currentMonster.damage;
+                updatePlayerStats();
+                showFloatingText(`-${currentMonster.damage} HP`, '#ff4444', window.innerWidth / 2 - 60, window.innerHeight * 0.45);
+                setTimeout(() => {
+                    if (playerHP <= 0) { gameOver('hp'); return; }
+                    updateMonsterHP();
+                    currentProblem = pickNewProblem(rooms[currentRoomIndex]);
+                    loadNewProblem();
+                }, 1200);
+            }
+        }
+
+        function getFirstStep(hintText) {
+            let text = hintText.replace(/^Explanation:\s*/i, '');
+            // Return only the first two sentences (technique name + first action step)
+            let count = 0;
+            let result = '';
+            for (let i = 0; i < text.length; i++) {
+                result += text[i];
+                if (text[i] === '.') {
+                    count++;
+                    if (count >= 2) break;
+                }
+            }
+            return result.trim();
+        }
+
+        function useHintScroll() {
+            if (scrolls <= 0 || usedScrollThisRoom) return;
+            playSFX('scroll');
+            scrolls--;
+            usedScrollThisRoom = true;
+            updatePlayerStats();
+            const hintBox = document.getElementById('hint-box');
+            hintBox.classList.remove('hidden');
+            hintBox.innerHTML = `<strong>📜 FIRST STEP</strong><br><br>${getFirstStep(currentProblem.hintText)}`;
+        }
+
+        function winCombat() {
+            playSFX('win');
+            const isBoss = currentMonster.technique === "boss";
+            const healAmt = isBoss ? 30 : 15;
+            playerHP = Math.min(100, playerHP + healAmt);
+            const loot = usedScrollThisRoom ? 30 : (isBoss ? 150 : 50);
+            const streakBonus = streak >= 3 ? streak * 5 : 0;
+            score += loot + streakBonus;
+            updatePlayerStats();
+            const bonusText = streakBonus > 0 ? ` 🔥STREAK BONUS +${streakBonus}pts!` : '';
+            document.getElementById('combat-log').innerHTML = isBoss ?
+                `<span class="text-[#00ffcc] text-2xl">🎉 BOSS SLAIN! +${loot}pts 💚+${healAmt}HP${bonusText}</span>` :
+                `<span class="text-[#00ffcc] text-xl">🎉 DEFEATED! +${loot}pts 💚+${healAmt}HP${bonusText}</span>`;
+            setTimeout(() => {
+                exitCombat();
+                currentRoomIndex++;
+                renderMap();
+                if (currentRoomIndex >= rooms.length) victory();
+            }, 1800);
+        }
+
+        function exitCombat() {
+            if (timerInterval) clearInterval(timerInterval);
+            document.getElementById('combat-screen').classList.add('hidden');
+        }
+
+        function gameOver(reason) {
+            exitCombat();
+            const titleEl = document.getElementById('end-title');
+            const subtitleEl = document.getElementById('end-subtitle');
+            if (reason === 'restart') {
+                titleEl.innerHTML = `RESTART`;
+                subtitleEl.innerHTML = `Restarting the dungeon...`;
+            } else if (reason === 'hp') {
+                playSFX('gameover');
+                titleEl.innerHTML = `💀 GAME OVER`;
+                subtitleEl.innerHTML = `You Died!`;
+            } else {
+                playSFX('gameover');
+                titleEl.innerHTML = `💀 GAME OVER`;
+                subtitleEl.innerHTML = `You Have Forfeited the Dungeon`;
+            }
+            document.getElementById('final-score').innerHTML = `Score: ${score}<br>HP: 0`;
+            document.getElementById('end-screen').classList.remove('hidden');
+        }
+
+        function forfeitGame() { gameOver('forfeit'); }
+
+        function restartRun() { gameOver('restart'); }
+
+        function playAgainAfterGameOver() {
+            document.getElementById('end-screen').classList.add('hidden');
+            playerHP = 100;
+            scrolls = 3;
+            score = 0;
+            currentRoomIndex = 0;
+            availableProblems = {};
+            usedScrollThisRoom = false;
+            if (timerInterval) clearInterval(timerInterval);
+            startGame(currentMode);
+            updatePlayerStats();
+        }
+
+        function victory() {
+            exitCombat();
+            document.getElementById('end-title').innerHTML = `🏆 DUNGEON CLEARED!<br>FINAL BOSS SLAIN!`;
+            document.getElementById('end-subtitle').innerHTML = `You are a true Integration Master!`;
+            document.getElementById('final-score').innerHTML = `FINAL SCORE<br><span class="text-6xl">${Math.round(score + playerHP * 2)}</span>`;
+            document.getElementById('end-screen').classList.remove('hidden');
+        }
+
+        function viewSolutionKey() {
+            let html = `<h3 class="text-xl mb-4">📖 FULL SOLUTION KEY</h3><div class="max-h-96 overflow-auto text-left text-sm space-y-6">`;
+            problemDeck.forEach(p => {
+                html += `
+                <div class="border-l-4 border-[#00ffcc] pl-4">
+                    <strong>${p.technique.toUpperCase()} • ${p.difficulty.toUpperCase()}</strong><br>
+                    \\[${p.problem}\\]
+                    <br><strong>Solution:</strong> \\[${p.solution}\\]
+                </div>`;
+            });
+            html += `</div><button onclick="this.closest('.fixed').remove()" class="mt-6 w-full py-3 bg-[#ffcc00] text-black rounded-2xl">CLOSE</button>`;
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/80 flex items-center justify-center z-[999] p-8';
+            modal.innerHTML = `<div class="bg-[#1a1a3a] max-w-2xl w-full p-8 rounded-3xl">${html}</div>`;
+            document.body.appendChild(modal);
+            MathJax.typesetPromise([modal]);
+        }
+
+        function endGame() { exitCombat(); returnToMenu(); }
+
+        function returnToMenu() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+        }
+
+        function showRulebook() { document.getElementById('rulebook-modal').classList.remove('hidden'); }
+        function hideRulebook() { document.getElementById('rulebook-modal').classList.add('hidden'); }
+
+        // MUSIC - exactly like the very first attempt (simple <audio>)
+        function toggleMusic() {
+            const audio = document.getElementById('bg-music');
+            const icon = document.getElementById('music-icon');
+            const text = document.getElementById('music-text');
+           
+            musicOn = !musicOn;
+            if (musicOn) {
+                audio.play().catch(() => {});
+                icon.textContent = '🔊';
+                text.textContent = 'MUSIC ON';
+            } else {
+                audio.pause();
+                icon.textContent = '🎵';
+                text.textContent = 'MUSIC OFF';
+            }
+        }
+
+        window.onload = () => {
+            initTailwind();
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !document.getElementById('combat-screen').classList.contains('hidden')) {
+                    submitAnswer();
+                }
+            });
+            console.log('%c✅ Integration Dungeon - FINAL VERSION', 'color:#ff00cc; font-family:monospace');
+        };
+    </script>
+</body>
+</html>

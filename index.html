@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeQueue</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="logo">
+          <span class="logo-mark">V</span>
+          <span class="logo-text">VibeQueue</span>
+        </div>
+        <p class="tagline">music for every mood</p>
+      </div>
+      <nav class="header-nav">
+        <a href="#" class="nav-link" id="profileBtn">Profile</a>
+        <button class="nav-auth-btn" id="authBtn">Login</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <h1 class="hero-heading">Pick a mood. Find your soundtrack.</h1>
+      <p class="hero-sub">Curated Spotify playlists for studying, driving, working out, or just vibing.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FEATURED PLAYLIST — Advanced Media Embed Feature
+       ============================================================
+       WHAT THIS IS:
+         An <iframe> (inline frame) loads a completely separate
+         webpage — in this case, Spotify's playlist player — and
+         displays it inside our page. This is more complex than a
+         plain <img> or <video> tag because the browser has to
+         render an entire second page inside ours.
+
+       RESPONSIVE SIZING TECHNIQUE:
+         The player uses width="100%" so it always stretches to
+         fill its container. The container's width is controlled
+         by CSS Grid (two columns on desktop, one on mobile).
+         Height stays fixed at 352px — Spotify's standard full
+         player height — and drops to 152px on mobile via a
+         CSS media query. This gives us size complexity without
+         a clunky layout.
+
+       WHY THIS ADDS DESIGN COMPLEXITY:
+         We combine CSS Grid, a third-party embed, lazy loading,
+         and two media-query breakpoints to make one element work
+         correctly across all device sizes.
+       ============================================================ -->
+  <section class="featured" id="featuredSection">
+    <div class="featured-inner">
+      <p class="featured-eyebrow">⭐ Featured This Week</p>
+      <div class="featured-content">
+
+        <!-- Left side: text description of the featured playlist -->
+        <div class="featured-text">
+          <span class="mood-tag hype">Hype</span>
+          <h2 class="featured-title">Beast Mode</h2>
+          <p class="featured-desc">
+            Our most-played playlist this month. High-energy rap and
+            electronic tracks for workouts, pregames, and staying locked in.
+          </p>
+          <a class="spotify-link featured-spotify-link"
+             href="https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP"
+             target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+            </svg>
+            Open in Spotify
+          </a>
+        </div>
+
+        <!-- Right side: the embedded Spotify player.
+             width="100%"  — fills whatever width its container has.
+             height="352"  — Spotify's standard full-player height (px).
+             loading="lazy" — browser skips loading this until the user
+                             scrolls near it, improving page load speed.
+             theme=0 in the URL selects Spotify's dark player skin. -->
+        <div class="featured-player">
+          <iframe
+            src="https://open.spotify.com/embed/playlist/37i9dQZF1DX76Wlfdnj7AP?utm_source=generator&theme=0"
+            width="100%"
+            height="352"
+            frameborder="0"
+            allowfullscreen
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            title="Beast Mode playlist player">
+          </iframe>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTROLS -->
+  <section class="controls">
+    <div class="controls-inner">
+      <div class="search-wrap">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search playlists..." />
+      </div>
+      <div class="filters-row">
+        <nav class="mood-filters">
+          <button class="filter-btn active" data-mood="all">All</button>
+          <button class="filter-btn" data-mood="chill">Chill</button>
+          <button class="filter-btn" data-mood="focus">Focus</button>
+          <button class="filter-btn" data-mood="hype">Hype</button>
+          <button class="filter-btn" data-mood="sad">Sad</button>
+          <button class="filter-btn" data-mood="throwback">Throwback</button>
+        </nav>
+        <select class="sort-select" id="sortSelect">
+          <option value="default">Sort: Default</option>
+          <option value="az">Sort: A &rarr; Z</option>
+          <option value="za">Sort: Z &rarr; A</option>
+          <option value="mood">Sort: Mood</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYLIST GRID -->
+  <main>
+    <p class="results-count" id="resultsCount">10 playlists</p>
+    <div class="grid" id="playlistGrid">
+
+      <!-- 1 — Chill -->
+      <div class="card" data-mood="chill" data-id="sunday-morning">
+        <div class="card-top">
+          <div class="card-emoji">🌊</div>
+          <span class="mood-tag chill">Chill</span>
+        </div>
+        <h3 class="card-title">Sunday Morning</h3>
+        <p class="card-desc">Soft indie and acoustic tracks for slow mornings and lazy afternoons.</p>
+        <div class="card-actions">
+          <a class="spotify-link" href="https://open.spotify.com/playlist/37i9dQZF1DX889U0CL85jj" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            Listen on Spotify
+          </a>
+          <button class="save-btn" aria-label="Save playlist">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2 — Focus -->
+      <div class="card" data-mood="focus" data-id="deep-work">
+        <div class="card-top">
+          <div class="card-emoji">🧠</div>
+          <span class="mood-tag focus">Focus</span>
+        </div>
+        <h3 class="card-title">Deep Work</h3>
+        <p class="card-desc">Instrumental and lo-fi beats to help you lock in and get things done.</p>
+        <div class="card-actions">
+          <a class="spotify-link" href="https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            Listen on Spotify
+          </a>
+          <button class="save-btn" aria-label="Save playlist">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 — Hype -->
+      <div class="card" data-mood="hype" data-id="beast-mode">
+        <div class="card-top">
+          <div class="card-emoji">⚡</div>
+          <span class="mood-tag hype">Hype</span>
+        </div>
+        <h3 class="card-title">Beast Mode</h3>
+        <p class="card-desc">High-energy rap and electronic for workouts, pregames, and motivation.</p>
+        <div class="card-actions">
+          <a class="spotify-link" href="https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            Listen on Spotify
+          </a>
+          <button class="save-btn" aria-label="Save playlist">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 — Sad -->
+      <div class="card" data-mood="sad" data-id="feel-it-all">
+        <div class="card-top">
+          <div class="card-emoji">🌧️</div>
+          <span class="mood-tag sad">Sad</span>
+        </div>
+        <h3 class="card-title">Feel It All</h3>
+        <p class="card-desc">Emotional indie and alternative for when you just need to sit with it.</p>
+        <div class="card-actions">
+          <a class="spotify-link" href="https://open.spotify.com/playlist/37i9dQZF1DX3YSRoSdA634" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            Listen on Spotify
+          </a>
+          <button class="save-btn" aria-label="Save playlist">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 — Throwback -->
+      <div class="card" data-mood="throwback" data-id="2000s-hits">
+        <div class="card-top">
+          <div class="card-emoji">📼</div>
+          <span class="mood-tag throwback">Throwback</span>
+        </div>
+        <h3 class="card-title">2000s Hits</h3>
+        <p class="card-desc">The songs that defined a decade &mdash; pop, R&amp;B, and hip-hop from the early 2000s.</p>
+        <div class="card-actions">
+          <a class="spotify-link" href="https://open.spotify.com/playlist/37i9dQZF1DX4o1oenSJRJd" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            Listen on Spotify
+          </a>
+          <button class="save-btn" aria-label="Save playlist">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 — Chill -->
+      <div class="card" data-mood="chill" data-id="late-night-drive">
+        <div class="card-top">
+          <div class="card-emoji">🌙</div>
+          <span class="mood-tag chill">Chill</span>
+        </div>
+        <h3 class="card-title">Late Night Drive</h3>
+        <p class="card-desc">Ambient and R&amp;B for driving at night with the windows down.</p>
+        <div class="card-actions">
+          <a class="spotify-link" href="https://open.spotify.com/playlist/37i9dQZF1DX2UgsUIg75Vg" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            Listen on Spotify
+          </a>
+          <button class="save-btn" aria-label="Save playlist">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 7 — Focus (NEW) -->
+      <div class="card" data-mood="focus" data-id="study-session">
+        <div class="card-top">
+          <div class="card-emoji">📚</div>
+          <span class="mood-tag focus">Focus</span>
+        </div>
+        <h3 class="card-title">Study Session</h3>
+        <p class="card-desc">Calm piano and ambient soundscapes for late-night cramming and essay writing.</p>
+        <div class="card-actions">
+          <a class="spotify-link" href="https://open.spotify.com/playlist/37i9dQZF1DX9sIqqvKsjG8" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            Listen on Spotify
+          </a>
+          <button class="save-btn" aria-label="Save playlist">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 8 — Hype (NEW) -->
+      <div class="card" data-mood="hype" data-id="main-character">
+        <div class="card-top">
+          <div class="card-emoji">🔥</div>
+          <span class="mood-tag hype">Hype</span>
+        </div>
+        <h3 class="card-title">Main Character</h3>
+        <p class="card-desc">Walk-in music, confidence anthems, and tracks that make you feel unstoppable.</p>
+        <div class="card-actions">
+          <a class="spotify-link" href="https://open.spotify.com/playlist/37i9dQZF1DX1tyCD9QhIWF" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            Listen on Spotify
+          </a>
+          <button class="save-btn" aria-label="Save playlist">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 9 — Sad (NEW) -->
+      <div class="card" data-mood="sad" data-id="rainy-day">
+        <div class="card-top">
+          <div class="card-emoji">☕</div>
+          <span class="mood-tag sad">Sad</span>
+        </div>
+        <h3 class="card-title">Rainy Day</h3>
+        <p class="card-desc">Mellow folk and soft vocals for gray skies, warm drinks, and quiet reflection.</p>
+        <div class="card-actions">
+          <a class="spotify-link" href="https://open.spotify.com/playlist/37i9dQZF1DXbvABJXBIyiY" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            Listen on Spotify
+          </a>
+          <button class="save-btn" aria-label="Save playlist">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 10 — Throwback (NEW) -->
+      <div class="card" data-mood="throwback" data-id="90s-classics">
+        <div class="card-top">
+          <div class="card-emoji">🎸</div>
+          <span class="mood-tag throwback">Throwback</span>
+        </div>
+        <h3 class="card-title">90s Classics</h3>
+        <p class="card-desc">Grunge, alternative rock, and R&amp;B bangers from the golden era of the &rsquo;90s.</p>
+        <div class="card-actions">
+          <a class="spotify-link" href="https://open.spotify.com/playlist/37i9dQZF1DXbTxeAdrVG2l" target="_blank">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            Listen on Spotify
+          </a>
+          <button class="save-btn" aria-label="Save playlist">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+    <p class="no-results" id="noResults" style="display:none;">No playlists found. Try a different search or mood.</p>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <p class="footer-brand">VibeQueue</p>
+      <p class="footer-copy">&copy; 2025 VibeQueue &mdash; curated playlists for every mood</p>
+      <p class="footer-class">CSA Web Design &bull; Milestone 6</p>
+    </div>
+  </footer>
+
+  <!-- PROFILE PAGE (hidden by default, replaces main content when opened) -->
+  <section class="profile-page hidden" id="profilePage">
+    <div class="profile-page-inner">
+
+      <!-- Back button -->
+      <button class="profile-back" id="profileBack">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to playlists
+      </button>
+
+      <!-- Profile header with user info -->
+      <div class="profile-header">
+        <div class="profile-avatar" id="profileAvatar">?</div>
+        <div class="profile-info">
+          <h1 class="profile-name" id="profileName">Guest</h1>
+          <p class="profile-email" id="profileEmail">Not signed in</p>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <span class="stat-number" id="statSaved">0</span>
+          <span class="stat-label">Saved</span>
+        </div>
+        <div class="profile-stat">
+          <span class="stat-number" id="statMoods">0</span>
+          <span class="stat-label">Moods</span>
+        </div>
+      </div>
+
+      <!-- Saved playlists section -->
+      <div class="profile-section">
+        <h2 class="profile-section-title">Saved Playlists</h2>
+        <div class="profile-content" id="profileContent"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- LOGIN MODAL -->
+  <div class="login-overlay hidden" id="loginOverlay">
+    <div class="login-panel">
+      <div class="login-panel-header">
+        <h2 class="login-title">Welcome back</h2>
+        <button class="profile-close" id="loginClose" aria-label="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="login-body">
+        <p class="login-sub">Sign in to save your favorite playlists.</p>
+        <div class="login-field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" />
+        </div>
+        <div class="login-field">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" />
+        </div>
+        <button class="login-submit" id="loginSubmit">Sign In</button>
+        <p class="login-hint">Demo &mdash; enter anything to sign in.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION
+       A "toast" is a small temporary message that pops up to confirm
+       an action. It's named after toast popping up from a toaster.
+       It lives outside the normal page flow (position: fixed in CSS)
+       so it floats above everything. JavaScript adds/removes the
+       "show" class to trigger the CSS transition. -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
